@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Myntra Clone</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+    body{background:#f5f5f5}
+
+    /* HEADER */
+    header{
+      background:#fff;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:15px 40px;
+      box-shadow:0 2px 10px rgba(0,0,0,0.1);
+      position:sticky;top:0;z-index:10
+    }
+    .logo{font-size:28px;font-weight:bold;color:#ff3f6c}
+    nav a{
+      margin:0 15px;
+      text-decoration:none;
+      color:#282c3f;
+      font-weight:600
+    }
+    nav a:hover{color:#ff3f6c}
+    .search{
+      width:320px;padding:8px 12px;
+      border:1px solid #ccc;border-radius:4px
+    }
+    .icons span{margin-left:20px;font-weight:600;cursor:pointer}
+
+    /* BANNER */
+    .banner img{width:100%;height:380px;object-fit:cover}
+
+    /* SECTION */
+    .section{padding:40px}
+    .section h2{margin-bottom:20px;color:#282c3f}
+
+    /* FILTER */
+    .filter{
+      margin-bottom:20px
+    }
+    .filter select{
+      padding:8px 12px;border-radius:4px;border:1px solid #ccc
+    }
+
+    /* PRODUCTS */
+    .products{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+      gap:25px
+    }
+    .card{
+      background:#fff;
+      border-radius:10px;
+      overflow:hidden;
+      box-shadow:0 4px 12px rgba(0,0,0,0.12);
+      transition:transform .3s
+    }
+    .card:hover{transform:translateY(-6px)}
+    .card img{width:100%;height:260px;object-fit:cover}
+    .card .info{padding:12px}
+    .card h4{font-size:16px;margin-bottom:5px}
+    .price{color:#ff3f6c;font-weight:bold}
+    .rating{font-size:13px;color:#388e3c}
+    .btn{
+      display:block;
+      width:100%;
+      padding:10px;
+      background:#ff3f6c;
+      color:#fff;
+      border:none;
+      cursor:pointer;
+      margin-top:10px;
+      border-radius:4px
+    }
+
+    /* FOOTER */
+    footer{
+      background:#282c3f;color:#fff;
+      text-align:center;padding:20px;margin-top:40px
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Myntra</div>
+  <nav>
+    <a href="#">Men</a>
+    <a href="#">Women</a>
+    <a href="#">Kids</a>
+    <a href="#">Beauty</a>
+  </nav>
+  <input type="text" class="search" placeholder="Search for products, brands" onkeyup="searchProduct(this.value)" />
+  <div class="icons">
+    <span>Profile</span>
+    <span>Wishlist</span>
+    <span>Bag (<span id="cartCount">0</span>)</span>
+  </div>
+</header>
+
+<div class="banner">
+  <img src="https://images.unsplash.com/photo-1503342217505-b0a15ec3261c" />
+</div>
+
+<section class="section">
+  <h2>Trending Products</h2>
+
+  <div class="filter">
+    <select onchange="sortProducts(this.value)">
+      <option value="">Sort by</option>
+      <option value="low">Price: Low to High</option>
+      <option value="high">Price: High to Low</option>
+    </select>
+  </div>
+
+  <div class="products" id="productList"></div>
+</section>
+
+<footer>
+  © 2025 Myntra Clone | Frontend Practice Project
+</footer>
+
+<script>
+  let cart = 0;
+
+  const products = [
+    {name:"Men T-Shirt", price:799, rating:4.3, img:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab"},
+    {name:"Casual Shirt", price:1299, rating:4.1, img:"https://images.unsplash.com/photo-1520975916090-3105956dac38"},
+    {name:"Sneakers", price:2999, rating:4.5, img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff"},
+    {name:"Handbag", price:1999, rating:4.2, img:"https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f"},
+    {name:"Kurti", price:999, rating:4.0, img:"https://images.unsplash.com/photo-1618354691438-25bc04584c23"},
+    {name:"Jeans", price:1799, rating:4.4, img:"https://images.unsplash.com/photo-1512436991641-6745cdb1723f"},
+    {name:"Jacket", price:3499, rating:4.6, img:"https://images.unsplash.com/photo-1526178617999-6d1c8c9f96d1"},
+    {name:"Heels", price:1599, rating:4.1, img:"https://images.unsplash.com/photo-1519744346363-dc3a9bbfcd68"},
+    {name:"Kids Wear", price:899, rating:4.0, img:"https://images.unsplash.com/photo-1603252109360-909baaf261c7"},
+    {name:"Watch", price:2499, rating:4.5, img:"https://images.unsplash.com/photo-1523275335684-37898b6baf30"},
+
+    {name:"Top", price:699, rating:4.2, img:"https://images.unsplash.com/photo-1483985988355-763728e1935b"},
+    {name:"Formal Shoes", price:2799, rating:4.3, img:"https://images.unsplash.com/photo-1549298916-b41d501d3772"},
+    {name:"Saree", price:2199, rating:4.4, img:"https://images.unsplash.com/photo-1618354691556-7a8e4f06fbbf"},
+    {name:"Cap", price:499, rating:4.0, img:"https://images.unsplash.com/photo-1528701800489-20be3c31f9b7"},
+    {name:"Backpack", price:1899, rating:4.5, img:"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee"},
+    {name:"Ethnic Set", price:2999, rating:4.6, img:"https://images.unsplash.com/photo-1594633312681-425c7b97ccd1"},
+    {name:"Sunglasses", price:1199, rating:4.3, img:"https://images.unsplash.com/photo-1511499767150-a48a237f0083"},
+    {name:"Sandals", price:1399, rating:4.1, img:"https://images.unsplash.com/photo-1503341455253-b2e723bb3dbb"}
+  ];
+
+  let displayProducts = [...products];
+
+  function renderProducts(list){
+    const container = document.getElementById('productList');
+    container.innerHTML = "";
+    list.forEach(p => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <img src="${p.img}" />
+        <div class="info">
+          <h4>${p.name}</h4>
+          <div class="rating">⭐ ${p.rating}</div>
+          <div class="price">₹${p.price}</div>
+          <button class="btn" onclick="addToCart()">Add to Bag</button>
+        </div>`;
+      container.appendChild(card);
+    });
+  }
+
+  function addToCart(){
+    cart++;
+    document.getElementById('cartCount').innerText = cart;
+  }
+
+  function searchProduct(text){
+    displayProducts = products.filter(p => p.name.toLowerCase().includes(text.toLowerCase()));
+    renderProducts(displayProducts);
+  }
+
+  function sortProducts(type){
+    if(type === 'low') displayProducts.sort((a,b)=>a.price-b.price);
+    if(type === 'high') displayProducts.sort((a,b)=>b.price-a.price);
+    renderProducts(displayProducts);
+  }
+
+  renderProducts(displayProducts);
+</script>
+
+</body>
+</html>
